@@ -5,7 +5,7 @@ name: MIK Kit (общий набор для своего кода)
 level: subproject
 class: service
 scope: own
-sphere: [business]   # черновик агента 28.11.2026 — проверит Михаил
+sphere: [business]
 parent: "[[services-passport]]"
 status: active
 owner: mikhail
