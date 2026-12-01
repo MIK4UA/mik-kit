@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3 — 2026-12-01
+- Base CSP: `script-src 'self' https://static.cloudflareinsights.com`. Every MIK site is behind Cloudflare, and Web Analytics injects its beacon at the edge; without `script-src` the base blocked it, so no kit product (mik4ua, likra, iibp, CryptoProof) counted a visit, and every page logged a CSP error. The beacon reports to `/cdn-cgi/rum` on the same origin, so `connect-src` stays covered by `'self'`. Visits are the first number of the shared sales service (LifeOS ADR 2026-12-01).
+
 ## 0.1.2 — 2026-10-26
 - `check-headers --json`: one JSON array on stdout (`url`, `status`, `ok`, `problems`) for sensors — the LifeOS coherence sensor calls the kit instead of repeating the check. The lock file now carries the package version.
 

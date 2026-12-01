@@ -50,6 +50,14 @@ test('security: CSP starts from the MIK base and only adds sources', () => {
   assert.throws(() => buildCsp({ 'script-src': ["'self'; evil"] }), /bad source/);
 });
 
+test('security: the base lets the Cloudflare Web Analytics beacon run, and a product still only adds', () => {
+  // the beacon is injected by Cloudflare at the edge; without it in script-src no MIK site counted a visit (01.12.2026)
+  assert.match(buildCsp(), /script-src 'self' https:\/\/static\.cloudflareinsights\.com(;|$)/);
+  const csp = buildCsp({ 'script-src': ['https://cdnjs.cloudflare.com'] });
+  assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(nginxHeaders(), /script-src 'self' https:\/\/static\.cloudflareinsights\.com/);
+});
+
 test('security: nginx include sets every header with always', () => {
   const conf = nginxHeaders();
   for (const h of ['Content-Security-Policy', 'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy']) {
