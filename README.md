@@ -65,7 +65,7 @@ Edit `wiki/brand-identity.md` (the only source), then in this folder: `npm run t
 
 ## Move a product to a new kit version
 
-Every product that connects the kit moves in the same pass. The LifeOS coherence sensor marks a product left on an older tag (B1 «warn»). In each product: change the tag in `package.json`, then `npm install --allow-git=all` once, run its tests and build, and commit `package.json` with `package-lock.json`. The flag is needed because npm 12.2 refused the root git dependency with `allow-git=root` (`EALLOWGIT … non-root`) when the locked commit changed (01.12.2026, 0.1.2 → 0.1.3). The build on the server runs `npm ci` from the lock and does not need it. Check the result live: `npx mik-kit check-headers <url>…`.
+Every product that connects the kit moves in the same pass. The LifeOS coherence sensor marks a product left on an older tag (B1 «warn»). In each product: change the tag in `package.json`, then `npm install --allow-git=all` once, run its tests and build, and commit `package.json` with `package-lock.json`. The flag is a workaround, not an understood rule: on 01.12.2026 (0.1.2 → 0.1.3) npm 12.2 refused this root git dependency under `allow-git=root` with `EALLOWGIT … non-root`, both for `npm install <spec>` and for a changed tag in `package.json`; the cause is not established (LifeOS task `mx4jbn0d6m3i`). Until it is, the flag is used once, only for the kit bump. The build on the server runs `npm ci` from the lock and does not need it. Check the result live: `npx mik-kit check-headers <url>…`.
 
 ## Develop
 
