@@ -16,7 +16,7 @@ Later: MIK ID client (B4, Ф5).
 ## Connect a product
 
 ```json
-"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.1.2" },
+"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.1.3" },
 "scripts": { "prebuild": "mik-kit check-i18n" }
 ```
 
@@ -62,6 +62,10 @@ npx mik-kit check-headers --json https://mik4ua.pp.ua/    # machine output for s
 ## Change the brand
 
 Edit `wiki/brand-identity.md` (the only source), then in this folder: `npm run tokens`, `npm test`, bump the version, tag, push. `npm run tokens:check` fails when the committed tokens drifted from the book.
+
+## Move a product to a new kit version
+
+Every product that connects the kit moves in the same pass. The LifeOS coherence sensor marks a product left on an older tag (B1 «warn»). In each product: change the tag in `package.json`, then `npm install --allow-git=all` once, run its tests and build, and commit `package.json` with `package-lock.json`. The flag is needed because npm 12.2 refused the root git dependency with `allow-git=root` (`EALLOWGIT … non-root`) when the locked commit changed (01.12.2026, 0.1.2 → 0.1.3). The build on the server runs `npm ci` from the lock and does not need it. Check the result live: `npx mik-kit check-headers <url>…`.
 
 ## Develop
 
