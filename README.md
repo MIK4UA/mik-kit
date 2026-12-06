@@ -10,13 +10,12 @@ Shared base for every MIK site and service on own code. Products **connect** it,
 | `lib/i18n.mjs` | languages check (UK/RU/EN, no Cyrillic in components, every key defined) | B2 |
 | `coolify/` | `Dockerfile.static` + `nginx.conf` for a Coolify Application from git, with healthcheck | B6 |
 | `bin/mik-kit.mjs` | CLI: `check-i18n`, `nginx-headers`, `check-headers <url>…` | B2, B3 |
-
-Later: MIK ID client (B4, Ф5).
+| `lib/mikid*.mjs` | sign-in through MIK ID: browser client, server client, the rule of accounts (since 0.2.0) | B4 |
 
 ## Connect a product
 
 ```json
-"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.1.3" },
+"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.2.0" },
 "scripts": { "prebuild": "mik-kit check-i18n" }
 ```
 
@@ -51,6 +50,42 @@ app.use((req, res, next) => { res.set(headers); next(); });
 ```
 
 Static site: copy `coolify/Dockerfile.static` → `Dockerfile` and `coolify/nginx.conf` → `nginx.conf`. Keep the include in every `location` that has its own `add_header`.
+
+## Sign in through MIK ID
+
+MIK ID (`mikhail/projects/mik-id`, https://id.mik4ua.pp.ua) is the one sign-in of every MIK site and product. A product is registered there as a client (`OIDC_CLIENTS`, MIK ID README «Add a product»).
+
+**A product with its own accounts** decides access, so it signs people in on its server — a confidential client (`client_secret_basic` + PKCE):
+
+```js
+import { createServerClient, linkDecision } from 'mik-kit/mikid-server';
+
+// On only whole: none of the three set — no button and no routes; some set — the product does not start.
+// The address to come back to comes from the environment, never from the Host header.
+const mikid = process.env.MIKID_CLIENT_ID ? createServerClient({
+  clientId: process.env.MIKID_CLIENT_ID,
+  clientSecret: process.env.MIKID_CLIENT_SECRET,
+  redirectUri: process.env.MIKID_REDIRECT_URI,          // https://<product>/auth/mikid/callback
+}) : null;
+
+app.get('/auth/mikid', async (req, res) => {             // the button is a plain link here
+  const { url, sealed } = await mikid.start({ uiLocale: 'uk' });
+  res.cookie('mikid_q', sealed, { httpOnly: true, secure: true, sameSite: 'lax', path: '/auth/mikid', maxAge: 15 * 60 * 1000 });
+  res.redirect(302, url);
+});
+app.get('/auth/mikid/callback', async (req, res) => {
+  const sealed = req.cookies.mikid_q;
+  res.clearCookie('mikid_q', { path: '/auth/mikid' });   // a question is answered once
+  const answer = await mikid.finish(new URL(req.originalUrl, 'http://local').search, sealed);
+  if (answer.status !== 'signed-in') { console.warn('[mikid]', answer.reason); return res.redirect(303, '/?mikid=failed'); }
+  const pick = linkDecision(answer.person, { bySub: /* account WHERE mikid_sub = person.sub */, byEmail: /* [{ id, mikidSub }] WHERE email = person.email */ });
+  // use → sign in; link → store person.sub on the account, sign in; new → the product's own gate; refuse → say what to do
+});
+```
+
+**The rule of accounts** (`linkDecision`, the same in every product): the account that already carries this MIK ID; else the one account under the email MIK ID confirmed — it then carries the MIK ID; else the product's own gate (open sign-up, a list of allowed people, or «sign in the way you did before»). Without a confirmed email (a sign-in by Telegram) nothing is joined and nothing is made — the person may have an account there under Google, and a second one would split their data; two accounts under one email, or one that carries another MIK ID, are refused, not guessed. Acceptance for each product: a person who signed in by Google before lands in the same account through MIK ID, and the number of accounts does not change.
+
+**A site that only greets the visitor** (no accounts, no access) — the browser client, a public client without a secret: `createBrowserClient` from `mik-kit/mikid`; the working example is mik4ua.pp.ua, `src/data/mikid.js`.
 
 ## Check a live site
 

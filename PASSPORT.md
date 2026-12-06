@@ -14,6 +14,10 @@ serves:
 links:
   source: mikhail/products/mik-kit/
   tz: docs/tz/2026-10-24-system-unity.md
+# версия (`_SYSTEM/scripts/storefront.py` экземпляра LifeOS): номер живёт в одном файле; сенсор сверяет его с записью в CHANGELOG и с изменениями кода
+release:
+  version: { kind: package-json, path: package.json }
+  changelog: CHANGELOG.md
 plan:
   # черновик агента 17.11.2026 по фактам (задачи, память, обзор 15.11): ждёт правки Михаила; после правки строку draft убрать
   draft: true
