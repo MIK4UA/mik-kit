@@ -15,7 +15,7 @@ Shared base for every MIK site and service on own code. Products **connect** it,
 ## Connect a product
 
 ```json
-"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.2.0" },
+"dependencies": { "mik-kit": "github:MIK4UA/mik-kit#v0.4.0" },
 "scripts": { "prebuild": "mik-kit check-i18n" }
 ```
 
@@ -50,6 +50,15 @@ app.use((req, res, next) => { res.set(headers); next(); });
 ```
 
 Static site: copy `coolify/Dockerfile.static` → `Dockerfile` and `coolify/nginx.conf` → `nginx.conf`. Keep the include in every `location` that has its own `add_header`.
+
+## Behind Cloudflare: the visitor's address
+
+Every MIK site and service stands behind Cloudflare → Traefik. Traefik reports the address that connected to it — behind Cloudflare a Cloudflare server, the same one for many visitors; the visitor's own address comes in `CF-Connecting-IP`. That header is believed **only when the request came from Cloudflare** (its published ranges): a request sent straight to the server could otherwise name any address and pass a rate limit. The rule was MIK ID's (22.11.2026); `mik-kit/cloudflare` holds it for everyone since 0.4.0.
+
+- nginx: `npx mik-kit nginx-realip > mik-realip.conf` in the build (the static template does it), `include` it at the top of `nginx.conf`, outside `server {}`. Then `$mik_visitor` is the visitor: use it for `limit_req_zone`, for what goes to a backend (`proxy_set_header X-Forwarded-For $mik_visitor;`) and for the log (`access_log … mik_visitor;`) — never `$remote_addr`, which is now the address that connected to Traefik. Never `real_ip_header CF-Connecting-IP` with the docker network as the trusted source: that believes the header from anyone.
+- Node: `visitorAddress(req.ip, req.headers['cf-connecting-ip'])` with `app.set('trust proxy', 1)`.
+- The ranges: `CLOUDFLARE_V4`, `CLOUDFLARE_V6` — from cloudflare.com/ips-v4 and /ips-v6, the date of the reading in `CLOUDFLARE_RANGES_READ`. A range missing from the list fails safe: a limit counts per Cloudflare server, never per a forged address.
+- The static template runs `nginx -t` in the build: a broken config fails the build, and Coolify keeps the running site.
 
 ## Sign in through MIK ID
 

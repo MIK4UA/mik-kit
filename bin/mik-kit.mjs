@@ -2,12 +2,14 @@
 // mik-kit CLI — the same checks for every MIK product, whoever (or whichever agent) wrote it.
 //   mik-kit check-i18n     [--config mik-kit.config.mjs]   languages check, run in prebuild
 //   mik-kit nginx-headers  [--config mik-kit.config.mjs]   print the nginx include with headers + CSP
+//   mik-kit nginx-realip                                   print the nginx include: the visitor's address behind Cloudflare
 //   mik-kit check-headers  <url> [<url>...] [--json]       live check: headers + CSP on real responses
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkI18n } from '../lib/i18n.mjs';
 import { nginxHeaders, auditHeaders } from '../lib/security.mjs';
+import { nginxRealIp } from '../lib/cloudflare.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -35,6 +37,10 @@ const commands = {
   async 'nginx-headers'() {
     const { cfg } = await loadConfig();
     process.stdout.write(nginxHeaders({ csp: cfg.csp, hsts: cfg.hsts, analytics: cfg.analytics }));
+    return 0;
+  },
+  async 'nginx-realip'() {
+    process.stdout.write(nginxRealIp());
     return 0;
   },
   async 'check-headers'() {

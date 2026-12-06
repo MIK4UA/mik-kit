@@ -10,11 +10,15 @@ COPY . .
 # prebuild runs `mik-kit check-i18n` — a missing translation fails the deploy, not the visitor
 RUN npm run build
 RUN npx mik-kit nginx-headers > /app/mik-security.conf
+RUN npx mik-kit nginx-realip > /app/mik-realip.conf
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/mik-security.conf /etc/nginx/snippets/mik-security.conf
+COPY --from=builder /app/mik-realip.conf /etc/nginx/snippets/mik-realip.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
+# a broken config fails the build — Coolify keeps the running site — never the start of the new one
+RUN nginx -t
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO /dev/null http://127.0.0.1/ || exit 1
 CMD ["nginx", "-g", "daemon off;"]
