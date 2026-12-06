@@ -87,6 +87,17 @@ app.get('/auth/mikid/callback', async (req, res) => {
 
 **A site that only greets the visitor** (no accounts, no access) — the browser client, a public client without a secret: `createBrowserClient` from `mik-kit/mikid`; the working example is mik4ua.pp.ua, `src/data/mikid.js`.
 
+## Count visits
+
+The visit counter of MIK is Umami on our own server (LifeOS instance: `_SYSTEM/site-stats`, address `https://stats.mik4ua.pp.ua`; only the script and the collect endpoint face the internet). Every site has its id there. Switch it on:
+
+1. `mik-kit.config.mjs`: `analytics: true` (or `{ websiteId, domains }`) — the CSP gets the counter's address (`npx mik-kit nginx-headers`).
+2. The tag at the end of `<body>`, **after** the site's own module script: `analyticsTag({ websiteId, domains: ['likra.pp.ua'] })` from `mik-kit/analytics` (in a Vite site — a small `transformIndexHtml` step; in a static build — the page template).
+3. In the site's module, first thing: `guardCounter()` — no sign-in code or token ever reaches the counter, even if the tag moves.
+4. Events: `track('lead', { form: 'brief' })` after an application really went out; a link or a button — `data-umami-event="apply" data-umami-event-form="…"` in the markup, no code.
+
+The privacy policy of the site names the counter: no cookies, no IP address stored, nothing shared.
+
 ## Check a live site
 
 ```

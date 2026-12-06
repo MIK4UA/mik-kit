@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+- **The visit counter of MIK, switched on with one line** (Mikhail 06.12.2026: who visits the sites, from where, after what; 07.12.2026 «б» — our own Umami on our server, LifeOS `_SYSTEM/site-stats`). `mik-kit/analytics`, no new dependency:
+  - `analytics` in `mik-kit.config.mjs` (`true` or `{ websiteId, domains }`) — `nginx-headers` and `securityHeaders({ analytics })` add `https://stats.mik4ua.pp.ua` to `script-src` and `connect-src`, with `'self'` in `connect-src`: a connect-src of its own replaces default-src for every request, and without `'self'` the site's own calls and the Cloudflare beacon's `/cdn-cgi/rum` would stop.
+  - `analyticsTag({ websiteId, domains })` — the script tag for the end of `<body>`, after the site's own module (the counter takes the page address the moment it runs); `domains` are required — on a local build or a test address the counter stays silent. Ids and hosts are checked, nothing else reaches the HTML.
+  - `guardCounter()` — every report of the counter loses the answers of a sign-in and tokens (`code`, `state`, `iss`, `token`…) from the page address and the referrer; called from the site's module, before the counter script runs. `track(name, data)` — events from the site's own code; silent when the counter is blocked or missing.
+- Without `analytics` the headers are byte for byte those of 0.2.0 (test «off changes nothing»). Products that do not count visits move to 0.3.0 with their next release — nothing in it is theirs; Smetchik only by its careful release (`ops/release/README.md`).
+- Proof: `test/analytics.test.mjs` (8); four deliberate breaks (no `'self'` in connect-src, the guard keeping the code, a tag without domains, `track` letting an error out) each fail it.
+
 ## 0.2.0 — 2026-12-06
 - **Sign-in through MIK ID, once for every product** (core.md B4; MIK ID passport, milestone m5: «the client moves into the kit before the second product»). Three modules, no new dependency — only Web APIs, the same code in a browser and in Node 20+:
   - `mik-kit/mikid` — the browser client (a public client, PKCE): moved from the site mik4ua.pp.ua (`src/auth/oidc.js`, 24.11.2026) with its six tests, behaviour unchanged. A site that only greets the visitor uses it; it decides no access.

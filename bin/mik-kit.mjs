@@ -34,7 +34,7 @@ const commands = {
   },
   async 'nginx-headers'() {
     const { cfg } = await loadConfig();
-    process.stdout.write(nginxHeaders({ csp: cfg.csp, hsts: cfg.hsts }));
+    process.stdout.write(nginxHeaders({ csp: cfg.csp, hsts: cfg.hsts, analytics: cfg.analytics }));
     return 0;
   },
   async 'check-headers'() {

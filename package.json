@@ -1,7 +1,7 @@
 {
   "name": "mik-kit",
-  "version": "0.2.0",
-  "description": "Shared base for every MIK site and service on own code: brand tokens, security headers + CSP, languages check, Coolify template, sign-in through MIK ID",
+  "version": "0.3.0",
+  "description": "Shared base for every MIK site and service on own code: brand tokens, security headers + CSP, languages check, Coolify template, sign-in through MIK ID, the visit counter",
   "type": "module",
   "license": "UNLICENSED",
   "private": true,
@@ -15,7 +15,8 @@
     "./security": "./lib/security.mjs",
     "./i18n": "./lib/i18n.mjs",
     "./mikid": "./lib/mikid.mjs",
-    "./mikid-server": "./lib/mikid-server.mjs"
+    "./mikid-server": "./lib/mikid-server.mjs",
+    "./analytics": "./lib/analytics.mjs"
   },
   "files": ["bin", "lib", "brand", "coolify", "scripts"],
   "scripts": {
