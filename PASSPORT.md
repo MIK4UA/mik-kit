@@ -25,7 +25,8 @@ plan:
   horizon: 2027-03-31
   bottleneck: "Набор подключён к одному продукту (сайт mik4ua); Commander, Portavia, Сметчик и дашборд живут на своих копиях"
   milestones:
-    - { id: mik-kit-m1, name: "Portavia и MIK Commander подключены, проверка заголовков зелёная после выкладки", date: 2026-12-31, est: true, status: planned, needs: "—", depends: [] }
+    - { id: mik-kit-m1, name: "Portavia и MIK Commander подключены, проверка заголовков зелёная после выкладки", date: 2026-12-31, est: true, status: planned, needs: "—", depends: [],
+        step: { title: "MIK Kit", next: "Portavia на общем наборе, проверка заголовков зелёная", date: 2026-12-22, who: agent } }
     - { id: mik-kit-m2, name: "Клиент MIK ID в наборе", date: 2027-02-28, est: true, status: planned, needs: "—", depends: [likra-site-m2] }
     - { id: mik-kit-m3, name: "Подключены все продукты из сенсора связности", date: 2027-03-31, est: true, status: planned, needs: "—", depends: [mik-kit-m1] }
 ---
